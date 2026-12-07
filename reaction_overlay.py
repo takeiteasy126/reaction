@@ -147,13 +147,11 @@ class ReactionApp:
         )
 
     def _animate(self):
-        if not self.overlay.winfo_viewable():
-            return
         now = int(self.root.tk.call("clock", "milliseconds"))
         elapsed = now - self.anim_start
         t = min(1.0, elapsed / self.anim_duration)
-        # Overshoot-and-settle pop effect.
-        scale = 0.25 + 1.05 * (1 - math.exp(-7 * t) * math.cos(10 * t))
+        # Damped pop that starts small, briefly overshoots, and settles at 1.0.
+        scale = 1.0 - 0.75 * math.exp(-7 * t) * math.cos(10 * t)
         scale = max(0.25, min(1.18, scale))
         self._draw_emoji(self.current_emoji, int(self.size.get() * scale))
         if t < 1.0:
